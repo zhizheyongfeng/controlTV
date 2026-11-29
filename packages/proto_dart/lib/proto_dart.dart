@@ -9,12 +9,14 @@
 /// - [pairing_secret]：配对码 → Secret 的 SHA256 计算与校验
 /// - [certificate]：配对用 RSA-2048 自签证书（X.509 v3 + PKCS#8）
 /// - [asn1_read]：电视证书公钥提取（Secret 计算输入）
+/// - [mdns]：_androidtvremote2 服务发现（QU 单播应答）
 library;
 
 export 'src/asn1.dart';
 export 'src/asn1_read.dart';
 export 'src/certificate.dart';
 export 'src/framing.dart';
+export 'src/mdns.dart';
 export 'src/pairing_client.dart';
 export 'src/pairing_secret.dart';
 export 'src/polo.dart';
