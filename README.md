@@ -19,7 +19,18 @@
 
 ## 状态
 
-开发中（设计文档阶段 → Phase 0 技术预研）。设计与内部开发文档离线维护，不入本仓库。
+开发中（Phase 0 技术预研进行中）。设计与内部开发文档离线维护，不入本仓库。
+
+## 仓库结构
+
+```
+apps/
+  remote/         # 遥指客户端（Flutter，Android / iOS）
+  tv_helper/      # 遥指接收端（Kotlin，规划中）
+packages/
+  layout_engine/  # 画布布局引擎（纯 Dart：归一化模型 + 防重叠求解）
+scripts/          # 仓库配套脚本
+```
 
 ## 隐私
 
