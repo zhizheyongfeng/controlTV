@@ -107,6 +107,19 @@ class LayoutComponent {
         h: ((json['h'] ?? 0) as num).toDouble(),
         hidden: json['hidden'] == true,
       );
+
+  /// 拖动落位时更新坐标；hidden 供"拖入/拖出按键库"使用
+  LayoutComponent copyWith({double? cx, double? cy, bool? hidden}) =>
+      LayoutComponent(
+        id: id,
+        type: type,
+        cx: cx ?? this.cx,
+        cy: cy ?? this.cy,
+        size: size,
+        w: w,
+        h: h,
+        hidden: hidden ?? this.hidden,
+      );
 }
 
 /// 一份布局配置（按「设备 × 屏幕形态」存储，对应《02 架构》§5.1）
