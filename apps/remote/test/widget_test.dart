@@ -3,6 +3,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yaozhi_remote/main.dart';
 
 void main() {
+  testWidgets('启动页：两个 Spike 入口齐全', (tester) async {
+    await tester.pumpWidget(const SpikeLauncherApp());
+
+    expect(find.text('遥指 · Phase 0 预研'), findsOneWidget);
+    expect(find.text('布局引擎拖放演示'), findsOneWidget);
+    expect(find.text('官方协议遥控真电视'), findsOneWidget);
+  });
+
+  testWidgets('启动页 → S3 演示页：连接视图渲染（不触网）', (tester) async {
+    await tester.pumpWidget(const SpikeLauncherApp());
+
+    await tester.tap(find.text('官方协议遥控真电视'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spike S3 · 官方协议遥控'), findsOneWidget);
+    expect(find.text('扫描电视'), findsOneWidget);
+    expect(find.text('配对并连接'), findsOneWidget);
+    expect(find.text('直连（已配对）'), findsOneWidget);
+    expect(find.text('电视 IP'), findsOneWidget);
+    expect(find.text('未连接：扫描或输入电视 IP'), findsOneWidget);
+  });
+
   testWidgets('S2 演示页：组件渲染与形态切换', (tester) async {
     await tester.pumpWidget(const SpikeS2App());
 
