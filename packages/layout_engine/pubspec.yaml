@@ -1,0 +1,10 @@
+name: layout_engine
+description: 遥指遥控器画布布局引擎——归一化布局配置、三形态坐标映射与防重叠碰撞求解
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.25.0
