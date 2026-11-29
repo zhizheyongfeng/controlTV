@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:layout_engine/layout_engine.dart';
 
 /// Spike S2：布局引擎交互演示（Phase 0 预研产物）
@@ -80,6 +81,7 @@ class _DemoPageState extends State<DemoPage> {
   String? _dragId;
   final Map<String, ({double cx, double cy})> _dragBase = {};
   final Map<String, Offset> _dragDelta = {};
+  List<LayoutComponent>? _editSnapshot; // 进入编辑时的快照，供「取消」还原
 
   /// 每种形态的布局独立保存（对应 FR-8.6「设备 × 形态」）；
   /// 初始时对每个组件跑一遍求解器，保证任何形态下起点无重叠。
@@ -100,6 +102,36 @@ class _DemoPageState extends State<DemoPage> {
       placed.add(r == null ? c : c.copyWith(cx: r.cx, cy: r.cy));
     }
     return placed;
+  }
+
+  // ── 编辑模式进出（对应 FR-8.1/8.8：长按进入，保存/取消退出）──
+
+  void _enterEdit() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _editing = true;
+      _editSnapshot = List.of(_layouts[_form]!);
+      _status = '编辑模式：拖动按键调整位置';
+    });
+  }
+
+  void _exitEdit({required bool save}) {
+    setState(() {
+      if (!save && _editSnapshot != null) {
+        _layouts[_form] = _editSnapshot!;
+      }
+      _editing = false;
+      _editSnapshot = null;
+      _dragId = null;
+      if (save) _status = '布局已保存';
+    });
+  }
+
+  void _resetDefault() {
+    setState(() {
+      _layouts[_form] = _autoArrange(_defaults(), _form.panel);
+      _status = '已恢复默认布局';
+    });
   }
 
   void _onDragStart(String id, DragStartDetails details) {
@@ -159,17 +191,11 @@ class _DemoPageState extends State<DemoPage> {
         title: const Text('Spike S2 · 布局引擎拖放演示'),
         actions: [
           Row(children: [
-            Switch(value: _editing, onChanged: (v) => setState(() => _editing = v)),
+            Switch(
+                value: _editing,
+                onChanged: (v) => v ? _enterEdit() : _exitEdit(save: true)),
             const Text('编辑模式'),
           ]),
-          IconButton(
-            icon: const Icon(Icons.restart_alt),
-            tooltip: '重置默认布局',
-            onPressed: () => setState(() {
-              _layouts[_form] = _autoArrange(_defaults(), _form.panel);
-              _status = '已重置默认布局';
-            }),
-          ),
         ],
       ),
       body: Column(children: [
@@ -211,10 +237,30 @@ class _DemoPageState extends State<DemoPage> {
             ),
           ),
         ),
-      ]),
+        if (_editing)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Row(children: [
+              Expanded(
+                  child: OutlinedButton(
+                      onPressed: () => _exitEdit(save: false),
+                      child: const Text('取消'))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: OutlinedButton(
+                      onPressed: _resetDefault,
+                      child: const Text('恢复默认'))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: FilledButton(
+                      onPressed: () => _exitEdit(save: true),
+                      child: const Text('保存布局'))),
+            ]),
+          ),
+      ],
+      ),
     );
   }
-
   Widget _positionedComponent(LayoutComponent c, SizeD panel) {
     final r = c.rectOf(panel);
     return Positioned(
@@ -227,6 +273,7 @@ class _DemoPageState extends State<DemoPage> {
         onPanStart: (d) => _onDragStart(c.id, d),
         onPanUpdate: (d) => _onDragUpdate(c.id, d),
         onPanEnd: (_) => _onDragEnd(c.id),
+        onLongPress: _editing ? null : _enterEdit,
         child: _visualFor(c),
       ),
     );
