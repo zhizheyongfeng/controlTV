@@ -1,5 +1,5 @@
 name: yaozhi_remote
-description: "A new Flutter project."
+description: 遥指——把手机/平板变成安卓电视的低延迟遥控器
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,6 +30,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+  layout_engine:
+    path: ../../packages/layout_engine
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

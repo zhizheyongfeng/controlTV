@@ -1,30 +1,19 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:yaozhi_remote/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('S2 演示页构建：全部组件渲染、形态切换可用', (tester) async {
+    await tester.pumpWidget(const SpikeS2App());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('触摸板'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
+    expect(find.text('电源'), findsOneWidget);
+    expect(find.text('手机横屏'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // 切到横屏形态，布局换算后组件仍在
+    await tester.tap(find.text('手机横屏'));
+    await tester.pumpAndSettle();
+    expect(find.text('触摸板'), findsOneWidget);
+    expect(find.text('OK'), findsOneWidget);
   });
 }
