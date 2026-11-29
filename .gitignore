@@ -1,0 +1,38 @@
+# ── 隐私红线：内部文档一律不入库（本地保留）──
+docs/
+需求.md
+.claude/
+notes/
+*.local.md
+
+# ── 密钥与凭据（绝不入库）──
+*.jks
+*.keystore
+*.p12
+key.properties
+*.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+*secret*.json
+
+# ── 构建产物与缓存 ──
+build/
+.dart_tool/
+.flutter-plugins*
+.gradle/
+local.properties
+*.apk
+*.aab
+*.ipa
+releases/
+ios/Pods/
+ios/Flutter/.last_build_id
+
+# ── IDE / 系统 ──
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
