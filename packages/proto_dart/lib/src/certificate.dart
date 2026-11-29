@@ -14,6 +14,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/export.dart';
 
 import 'asn1.dart';
+import 'asn1_read.dart';
 
 /// 生成的客户端身份：证书 DER + 私钥（PKCS#8 DER）+ 公钥组件。
 class ClientCertificate {
@@ -165,4 +166,33 @@ String toPem(String label, Uint8List der) {
     lines.add(b64.substring(i, i + 64 > b64.length ? b64.length : i + 64));
   }
   return '-----BEGIN $label-----\n${lines.join('\n')}\n-----END $label-----\n';
+}
+
+// ── 持久化恢复 ──
+
+/// 从已保存的 PEM 恢复身份。证书只生成一次：配对成功后电视按证书
+/// 记住本机，重启/重装必须复用同一证书，否则电视端视为新设备需重新配对。
+ClientCertificate restoreFromPems(String certPem, String keyPem) {
+  final certDer = pemToDer(certPem, label: 'CERTIFICATE');
+  final keyDer = pemToDer(keyPem, label: 'PRIVATE KEY');
+
+  final pub = parseRsaPublicKeyFromCertDer(certDer);
+  // PKCS#8: SEQ{ INT 0, AlgorithmIdentifier, OCTET(PKCS#1 全参数) }
+  final pkcs1 = parseDer(keyDer).children[2];
+  final k = parseDer(pkcs1.body).children;
+  if (k.length < 6) throw const FormatException('PKCS#8 私钥结构不完整');
+  final n = k[1].asInteger;
+  final e = k[2].asInteger;
+  final d = k[3].asInteger;
+  final p = k[4].asInteger;
+  final q = k[5].asInteger;
+  if (n != pub.modulus || e != pub.exponent) {
+    throw const FormatException('证书与私钥不匹配');
+  }
+  return ClientCertificate(
+    certDer: certDer,
+    keyPkcs8Der: keyDer,
+    publicKey: RSAPublicKey(n, e),
+    privateKey: RSAPrivateKey(n, d, p, q),
+  );
 }

@@ -112,3 +112,10 @@ Uint8List pemToDer(String pem, {required String label}) {
       .replaceAll(RegExp(r'\s'), '');
   return Uint8List.fromList(base64Decode(b64));
 }
+
+/// 把一段完整 DER 的根 TLV 包成 [DerNode]（PKCS#8 等非证书结构用）。
+DerNode parseDer(List<int> der) {
+  if (der.length < 2) throw const FormatException('DER 过短');
+  final bytes = Uint8List.fromList(der);
+  return DerNode(der[0], Uint8List.sublistView(bytes, _tlvContentStart(bytes, 0)));
+}
