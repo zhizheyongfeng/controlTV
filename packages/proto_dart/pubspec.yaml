@@ -1,0 +1,14 @@
+name: proto_dart
+description: 遥指——Android TV 官方遥控协议（polo 配对 + RemoteMessage）纯 Dart 实现
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  # SHA256：配对 Secret 计算（polo 协议）
+  crypto: ^3.0.6
+
+dev_dependencies:
+  test: ^1.25.0
