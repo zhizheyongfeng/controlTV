@@ -4,6 +4,7 @@ docs/
 .claude/
 notes/
 *.local.md
+.release-dir
 
 # ── 密钥与凭据（绝不入库）──
 *.jks
