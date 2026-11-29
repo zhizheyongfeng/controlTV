@@ -20,8 +20,10 @@ enum RemoteDirection {
   const RemoteDirection(this.value);
   final int value;
 
-  static RemoteDirection fromValue(int v) => RemoteDirection.values
-      .firstWhere((d) => d.value == v, orElse: () => RemoteDirection.unknown);
+  static RemoteDirection fromValue(int v) => RemoteDirection.values.firstWhere(
+    (d) => d.value == v,
+    orElse: () => RemoteDirection.unknown,
+  );
 }
 
 /// AOSP keycodes.h 摘录（V1 全量见 docs/03 附录；完整表 304 项不复制）。
@@ -67,7 +69,8 @@ class KeyInject {
     var dir = RemoteDirection.unknown;
     for (final f in readFields(buf)) {
       if (f.number == 1 && f.wireType == 0) code = f.varint;
-      if (f.number == 2 && f.wireType == 0) dir = RemoteDirection.fromValue(f.varint);
+      if (f.number == 2 && f.wireType == 0)
+        dir = RemoteDirection.fromValue(f.varint);
     }
     return KeyInject(keyCode: code, direction: dir);
   }
@@ -131,7 +134,10 @@ class PingRequest {
   const PingRequest(this.val1, this.val2);
 
   List<int> encode() =>
-      (PbWriter()..varint(1, val1)..varint(2, val2)).take();
+      (PbWriter()
+            ..varint(1, val1)
+            ..varint(2, val2))
+          .take();
 }
 
 class PingResponse {
@@ -184,8 +190,9 @@ class RemoteMessage {
     this.keyInject,
   });
 
-  static RemoteMessage key(int keyCode, RemoteDirection dir) =>
-      RemoteMessage(keyInject: KeyInject(keyCode: keyCode, direction: dir));
+  static RemoteMessage key(int keyCode, RemoteDirection dir) => RemoteMessage(
+    keyInject: KeyInject(keyCode: keyCode, direction: dir),
+  );
 
   static RemoteMessage ping(int val1, int val2) =>
       RemoteMessage(pingRequest: PingRequest(val1, val2));

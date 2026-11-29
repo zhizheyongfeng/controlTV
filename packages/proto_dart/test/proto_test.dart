@@ -6,9 +6,9 @@ import 'package:test/test.dart';
 import 'vectors.dart';
 
 Uint8List _h(String hex) => Uint8List.fromList([
-      for (var i = 0; i < hex.length; i += 2)
-        int.parse(hex.substring(i, i + 2), radix: 16),
-    ]);
+  for (var i = 0; i < hex.length; i += 2)
+    int.parse(hex.substring(i, i + 2), radix: 16),
+]);
 
 String _hex(List<int> b) =>
     [for (final v in b) v.toRadixString(16).padLeft(2, '0')].join();
@@ -35,15 +35,20 @@ void main() {
       final back = OuterMessage.decode(_h(poloPairingRequest));
       expect(back.protocolVersion, 2);
       expect(back.status, PoloStatus.ok);
-      expect(back.payload, isA<PairingRequest>()
-          .having((p) => p.serviceName, 'service', 'atvremote')
-          .having((p) => p.clientName, 'client', 'yaozhi'));
+      expect(
+        back.payload,
+        isA<PairingRequest>()
+            .having((p) => p.serviceName, 'service', 'atvremote')
+            .having((p) => p.clientName, 'client', 'yaozhi'),
+      );
     });
 
     test('Options 帧', () {
       final m = const OuterMessage(
         payload: Options(
-          inputEncodings: [Encoding(type: EncodingType.hexadecimal, symbolLength: 6)],
+          inputEncodings: [
+            Encoding(type: EncodingType.hexadecimal, symbolLength: 6),
+          ],
           preferredRole: RoleType.input,
         ),
       );
@@ -65,11 +70,15 @@ void main() {
       expect(_hex(m.encode()), poloConfiguration);
       final back = OuterMessage.decode(_h(poloConfiguration));
       expect(
-          back.payload,
-          isA<Configuration>()
-              .having((c) => c.clientRole, 'role', RoleType.input)
-              .having((c) => c.encoding, 'enc',
-                  const Encoding(type: EncodingType.hexadecimal, symbolLength: 6)));
+        back.payload,
+        isA<Configuration>()
+            .having((c) => c.clientRole, 'role', RoleType.input)
+            .having(
+              (c) => c.encoding,
+              'enc',
+              const Encoding(type: EncodingType.hexadecimal, symbolLength: 6),
+            ),
+      );
     });
 
     test('Secret 帧', () {
@@ -94,7 +103,10 @@ void main() {
       final m = RemoteMessage.key(KeyCodes.dpadUp, RemoteDirection.short);
       expect(_hex(m.encode()), remoteKeyDpadUpShort);
       final back = RemoteMessage.decode(_h(remoteKeyDpadUpShort));
-      expect(back.keyInject, const KeyInject(keyCode: 19, direction: RemoteDirection.short));
+      expect(
+        back.keyInject,
+        const KeyInject(keyCode: 19, direction: RemoteDirection.short),
+      );
     });
 
     test('ping_request', () {
@@ -114,7 +126,10 @@ void main() {
     });
 
     test('长按键三段（START_LONG → END_LONG）', () {
-      final start = RemoteMessage.key(KeyCodes.dpadLeft, RemoteDirection.startLong);
+      final start = RemoteMessage.key(
+        KeyCodes.dpadLeft,
+        RemoteDirection.startLong,
+      );
       final end = RemoteMessage.key(KeyCodes.dpadLeft, RemoteDirection.endLong);
       final s = RemoteMessage.decode(start.encode());
       final e = RemoteMessage.decode(end.encode());
@@ -129,9 +144,17 @@ void main() {
       expect(bigIntToBytes(BigInt.zero), [0]);
       expect(bigIntToBytes(BigInt.from(1)), [1]);
       expect(bigIntToBytes(BigInt.from(256)), [1, 0]);
-      expect(
-          bigIntToBytes(BigInt.parse('010000000000000001', radix: 16)),
-          [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01]);
+      expect(bigIntToBytes(BigInt.parse('010000000000000001', radix: 16)), [
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+      ]);
     });
 
     test('verifyPairingCode', () {
@@ -159,7 +182,11 @@ void main() {
     test('未知字段跳过不报错（前向兼容）', () {
       // key_inject(10) 前插入未知 varint 字段 99（tag 99<<3=792→9806）与
       // 未知 len-delim 字段 100（tag 100<<3|2=802→a206）
-      final raw = _h('98062a' 'a20600' '520408131003');
+      final raw = _h(
+        '98062a'
+        'a20600'
+        '520408131003',
+      );
       final back = RemoteMessage.decode(raw);
       expect(back.keyInject!.keyCode, KeyCodes.dpadUp);
     });

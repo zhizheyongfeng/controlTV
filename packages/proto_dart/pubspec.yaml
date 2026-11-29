@@ -9,6 +9,8 @@ environment:
 dependencies:
   # SHA256：配对 Secret 计算（polo 协议）
   crypto: ^3.0.6
+  # RSA-2048 密钥生成/签名：配对客户端自签证书
+  pointycastle: ^3.9.0
 
 dev_dependencies:
   test: ^1.25.0

@@ -30,9 +30,9 @@ enum PoloStatus {
   final int value;
 
   static PoloStatus fromValue(int v) => PoloStatus.values.firstWhere(
-        (s) => s.value == v,
-        orElse: () => throw FormatException('未知 polo 状态: $v'),
-      );
+    (s) => s.value == v,
+    orElse: () => throw FormatException('未知 polo 状态: $v'),
+  );
 }
 
 /// Options.Encoding.EncodingType。
@@ -87,8 +87,10 @@ class Encoding {
   int get hashCode => Object.hash(type, symbolLength);
 }
 
-EncodingType _encType(int v) =>
-    EncodingType.values.firstWhere((e) => e.value == v, orElse: () => EncodingType.unknown);
+EncodingType _encType(int v) => EncodingType.values.firstWhere(
+  (e) => e.value == v,
+  orElse: () => EncodingType.unknown,
+);
 
 /// ── OuterMessage 的五种 payload 变体 ──
 
@@ -168,7 +170,11 @@ class Options {
       if (f.number == 2 && f.wireType == 2) out.add(Encoding.decode(f.bytes));
       if (f.number == 3 && f.wireType == 0) role = _role(f.varint);
     }
-    return Options(inputEncodings: in_, outputEncodings: out, preferredRole: role);
+    return Options(
+      inputEncodings: in_,
+      outputEncodings: out,
+      preferredRole: role,
+    );
   }
 }
 
@@ -195,7 +201,9 @@ class Configuration {
 
   @override
   bool operator ==(Object o) =>
-      o is Configuration && o.encoding == encoding && o.clientRole == clientRole;
+      o is Configuration &&
+      o.encoding == encoding &&
+      o.clientRole == clientRole;
   @override
   int get hashCode => Object.hash(encoding, clientRole);
 }
@@ -255,7 +263,8 @@ class OuterMessage {
   /// proto2 default=1；本实现始终发 2（对齐 google-tv-pairing-protocol v2）。
   final int protocolVersion;
   final PoloStatus status;
-  final Object? payload; // PairingRequest/Ack、Options、Configuration/Ack、Secret/Ack
+  final Object?
+  payload; // PairingRequest/Ack、Options、Configuration/Ack、Secret/Ack
 
   const OuterMessage({
     this.protocolVersion = 2,
@@ -310,7 +319,11 @@ class OuterMessage {
           payload = SecretAck.decode(f.bytes);
       }
     }
-    return OuterMessage(protocolVersion: version, status: status, payload: payload);
+    return OuterMessage(
+      protocolVersion: version,
+      status: status,
+      payload: payload,
+    );
   }
 
   @override
@@ -320,8 +333,10 @@ class OuterMessage {
 
 // ── 内部工具 ──
 
-RoleType _role(int v) =>
-    RoleType.values.firstWhere((r) => r.value == v, orElse: () => RoleType.unknown);
+RoleType _role(int v) => RoleType.values.firstWhere(
+  (r) => r.value == v,
+  orElse: () => RoleType.unknown,
+);
 
 /// proto2 required 字段：即使空字符串也写 tag+长度（区别于 PbWriter.string 的 proto3 语义）。
 void _putStringAlways(PbWriter w, int number, String s) =>

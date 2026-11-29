@@ -35,8 +35,7 @@ const poloConfiguration = '080210c801f201080a04080310061001';
 
 /// OuterMessage{v2, OK} + Secret{secret=00..0f 共 16 字节}。
 /// c2 02（F40 双字节 tag）| 12 | 0a 10 <16 字节>。
-const poloSecret =
-    '080210c801c202120a10000102030405060708090a0b0c0d0e0f';
+const poloSecret = '080210c801c202120a10000102030405060708090a0b0c0d0e0f';
 
 /// RemoteMessage{ key_inject={key_code=19(DPAD_UP), direction=SHORT(3)} }。
 /// 52（F10 单字节 tag）| 04 | 08 13 | 10 03。
