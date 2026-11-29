@@ -20,7 +20,7 @@ Uint8List bigIntToBytes(BigInt v) {
 ///
 /// [clientModulus]/[clientExponent]：本地自签证书公钥；
 /// [serverModulus]/[serverExponent]：TLS 握手拿到的电视证书公钥；
-/// [pinTail]：6 字符 hex 配对码的后 4 字节（`bytes.fromhex(pin[2:])`）。
+/// [pinTail]：6 字符 hex 配对码的后 4 个 hex 字符（2 字节，`pin[2:]`）。
 Uint8List computePoloSecret({
   required BigInt clientModulus,
   required BigInt clientExponent,
